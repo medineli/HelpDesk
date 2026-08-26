@@ -112,6 +112,8 @@ Network:
 
 arp -a
 
+Test-NetConnection -ComputerName 192.168.5.128 -Port 4444
+
 
 
 | **Action**                                    | **Event ID**                 | **Notes**                                     |
