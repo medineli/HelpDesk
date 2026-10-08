@@ -1,3 +1,15 @@
+
+Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+#Install module
+Install-Module ExchangeOnlineManagement -Scope CurrentUser
+
+Import-Module ExchangeOnlineManagement
+Connect-ExchangeOnline
+Get-ConnectionInformation
+Disconnect-ExchangeOnline -Confirm:$false
+
+
+
 Kontrol RDH
 
 $gracePeriodDays = (Get-WmiObject -Namespace "Root\CIMv2\TerminalServices" -Class Win32_TerminalServiceSetting).GetGracePeriodDays()
