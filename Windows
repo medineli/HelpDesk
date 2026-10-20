@@ -1,4 +1,7 @@
 ***************
+Reset File user information
+net use * /delete
+
 User opereations:
 
 - Get All User
