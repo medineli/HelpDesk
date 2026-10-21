@@ -33,6 +33,18 @@ fClientDisableUDP => 1
 
 *****************************
 
+Eski menüyü Aktif et
+reg.exe add "HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32" /f /ve
+
+Stop-Process -Name explorer -Force
+Start-Process explorer
+
+
+Eski menüyü iptal 
+reg.exe delete "HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}" /f
+
+*****************************
+
 Rename-Item -LiteralPath C:\Temp -NewName 'problem.pdf' isim revize
 
 - Silinmeyen dosyayı zorla silmek Powershell
