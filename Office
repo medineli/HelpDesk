@@ -11,6 +11,12 @@ The tool can help fix app launch errors, freezes, hangs, crashes, bad plug-ins, 
 https://office-reset.com/
 
 ------------------------
+Increase PST And OST
+
+HKEY_CURRENT_USER\Software\Microsoft\Office\x.0\Outlook\PST
+WarnLargeFileSize : 97280 
+MaxLargeSize      : 102400 
+------------------------
 
 reset 30 gunluk lisans
 
