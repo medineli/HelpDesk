@@ -123,6 +123,14 @@ Apply: gpupdate /force
 
 ***********
 
+$Path = "$env:APPDATA\AnyDesk"
+pin
+(New-Object -ComObject Shell.Application).Namespace($Path).Self.InvokeVerb("pintohome")
+unpin
+(New-Object -ComObject Shell.Application).Namespace($Path).Self.InvokeVerb("unpinfromhome")
+
+***********
+
 Network: 
 
 arp -a
