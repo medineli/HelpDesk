@@ -8,3 +8,72 @@ openssl pkcs12 -in cert.pfx -nocerts -out private.pem
 
 2- Create pfx using private key and crt
 openssl pkcs12 -export -out new.pfx -inkey private.pem -in newcert.crt
+
+
+**************************************************
+
+IIS – Yüklenen SSL Sertifikasının Kaybolması ve Çözümü
+1. Sorunun tanımı
+IIS üzerinde Complete Certificate Request işlemi ile SSL sertifikası yüklenmektedir. Ancak IIS ekranı yenilendiğinde (F5) sertifika listeden kaybolmakta ve HTTPS Binding bölümünde seçilememektedir.
+2. Sorunun nedeni
+Sertifika ile sunucuda bulunan Private Key (özel anahtar) arasında ilişki kurulamamasıdır.
+
+Olası nedenler:
+- Birden fazla CSR oluşturulması ve yanlış CSR üzerinden sertifika üretilmesi.
+- CSR isteğinin silinmesi.
+- Private Key erişim izinlerinin bozulması.
+- CSR dosyasının farklı bir sunucuda oluşturulması.
+- Sertifikanın Private Key ile ilişkilendirilmeden yüklenmesi.
+3. Sertifika kontrolü
+PowerShell yönetici yetkisiyle açılır.
+Get-ChildItem Cert:\LocalMachine\My,Cert:\LocalMachine\WebHosting | Format-List Subject,Thumbprint,HasPrivateKey,PSParentPath
+
+
+HasPrivateKey değeri kontrol edilir.
+Değer	Açıklama
+True	Private Key ilişkisi mevcut.
+False	Private Key ilişkisi mevcut değil.
+4. Private Key ilişkisinin onarılması
+Sertifikanın Thumbprint değeri alınır.
+
+Personal deposundaki sertifikalar için:
+certutil -repairstore My "THUMBPRINT"
+
+
+Web Hosting deposundaki sertifikalar için:
+certutil -repairstore WebHosting "THUMBPRINT"
+
+
+Başarılı işlem çıktısı:
+CertUtil: -repairstore command completed successfully.
+
+
+5. Onarımın doğrulanması
+Get-ChildItem Cert:\LocalMachine\My,Cert:\LocalMachine\WebHosting | Format-Table Subject,HasPrivateKey,Thumbprint -AutoSize
+
+
+HasPrivateKey değerinin True olduğu doğrulanır.
+6. IIS üzerinde sertifikanın atanması
+- IIS Manager açılır.
+- Server Certificates bölümü yenilenir.
+- İlgili web sitesi seçilir.
+- Bindings bölümüne girilir.
+- HTTPS bağlantısı düzenlenir.
+- Onarılan SSL sertifikası seçilir.
+7. Onarım başarısız olursa
+Bekleyen CSR istekleri kontrol edilir:
+certutil -store REQUEST
+
+
+Sertifikayı orijinal Private Key ile eşleştirmek için aşağıdaki komut denenir:
+certreq -accept -machine "C:\Temp\domain.crt"
+
+
+Private Key gerçekten kaybolmuşsa veya sertifika yanlış CSR üzerinden üretilmişse, yeni bir CSR oluşturulmalı ve sertifika sağlayıcısından Reissue (yeniden düzenleme) talep edilmelidir.
+Önemli notlar
+- IIS Reset gerekmez.
+- Sunucunun yeniden başlatılması gerekmez.
+- Mevcut aktif SSL sertifikalarının silinmesi gerekmez.
+- Private Key ilişkisi doğrulanmadan sertifika kullanılmamalıdır.
+- MachineKeys klasörünün izinleri kontrolsüz olarak değiştirilmemelidir.
+Microsoft resmi çözüm dokümanı: Assign a private key to a new certificate
